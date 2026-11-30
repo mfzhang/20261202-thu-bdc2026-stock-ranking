@@ -35,6 +35,25 @@ bash test.sh          # 输出 output/result.csv
 
 训练与推理的默认路径见 `code/src/config.py` 中的 `data_path` / `output_dir`，均相对项目根目录。
 
+## 提交版本归档
+
+`submission/` 目录保留了比赛**实际提交时**使用的配置。它与仓库主干有差异：提交版把数据放在镜像内的 `/app/model/data/`，而不是挂载的 `/app/data/`，以免评测方覆盖。
+
+| 文件 | 说明 |
+|---|---|
+| `submission/README.md` | 提交时随附的代码说明（13 章节完整版） |
+| `submission/Dockerfile.patch` | 在基础镜像上应用的数据路径修正与入口调整 |
+| `submission/train.sh` / `submission/test.sh` | 提交版入口脚本 |
+| `submission/docker-compose.yml` / `submission/run_full.bat` | 评测方的运行方式 |
+| `submission/result.csv` | 最终提交的选股结果（3 只，softmax 权重） |
+
+最终提交用的 Docker 镜像与 6 组实验模型权重体积较大，见 Release 附件：
+
+| 附件 | 内容 |
+|---|---|
+| `thu-bdc2026-final-image.tar` | 最终提交镜像（871 MB），含数据与模型，`docker load -i` 即用 |
+| `thu-bdc2026-experiment-models.tar.gz` | 6 组实验模型权重（`mad10` / `ndcg5` / `ndcg5_v2` / `seed42` / `seed123` / `seed456`，6.5 MB） |
+
 ## 环境配置
 
 - **Python版本**: 3.12

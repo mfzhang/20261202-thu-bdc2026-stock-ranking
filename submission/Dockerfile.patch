@@ -1,0 +1,23 @@
+FROM bdc2026:latest
+
+# 1) 自有数据备份到非挂载目录 /app/model/data/（已存在则跳过覆盖）
+RUN mkdir -p /app/model/data && \
+    cp -a /app/data/train.csv /app/model/data/train.csv && \
+    cp -a /app/data/test.csv  /app/model/data/test.csv
+
+# 2) config.py: 默认 data_path = /app/model/data (train + predict 统一生效)
+COPY config.py /app/code/src/config.py
+
+# 3) readme.md: 按代码规范13个章节补全，删除不真实拷贝兼容话术，CMD说明修正
+COPY readme.md /app/readme.md
+
+# 4) test.sh: 仅执行 python /app/code/src/test.py（无拷贝兼容逻辑）
+COPY test.sh /app/test.sh
+RUN chmod +x /app/test.sh
+
+# 5) train.sh: 检查路径指向 model/data/train.csv，避免官方 data 目录无 train.csv 时脚本提前退出
+COPY train.sh /app/train.sh
+RUN chmod +x /app/train.sh
+
+# 6) CMD 完全不兜底：镜像默认入口挂起 sleep infinity；必须由 compose command 或 docker run 显式命令指定训练/预测
+CMD ["sleep", "infinity"]
